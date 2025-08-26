@@ -1,7 +1,7 @@
 # 🗄️ ThreeStorage
 
-[![Live Demo](https://img.shields.io/badge/🚀_Live_Demo-View_App-blue?style=for-the-badge)](https://YOUR-USERNAME.github.io/ThreeStorage/)
-[![GitHub Pages](https://img.shields.io/badge/Deployed%20on-GitHub%20Pages-green?style=for-the-badge&logo=github)](https://YOUR-USERNAME.github.io/ThreeStorage/)
+[![Live Demo](https://img.shields.io/badge/🚀_Live_Demo-View_App-blue?style=for-the-badge)](https://kesharwani-yash.github.io/ThreeStorage/)
+[![GitHub Pages](https://img.shields.io/badge/Deployed%20on-GitHub%20Pages-green?style=for-the-badge&logo=github)](https://kesharwani-yash.github.io/ThreeStorage/)
 
 > An interactive web application that teaches developers the differences between localStorage, sessionStorage, and cookies through hands-on examples.
 
@@ -54,7 +54,7 @@ Many developers struggle with understanding when and how to use different web st
 
 ## 🚀 Live Demo
 
-**[Try ThreeStorage Live →](https://YOUR-USERNAME.github.io/ThreeStorage/)**
+**[Try ThreeStorage Live →](https://kesharwani-yash.github.io/ThreeStorage/)**
 
 ## 📚 What You'll Learn
 
@@ -202,8 +202,8 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 **⭐ If ThreeStorage helped you understand web storage, please give it a star!**
 
-[![GitHub stars](https://img.shields.io/github/stars/YOUR-USERNAME/ThreeStorage?style=social)](https://github.com/YOUR-USERNAME/ThreeStorage/stargazers)
-[![GitHub forks](https://img.shields.io/github/forks/YOUR-USERNAME/ThreeStorage?style=social)](https://github.com/YOUR-USERNAME/ThreeStorage/network)
+[![GitHub stars](https://img.shields.io/github/stars/kesharwani-yash/ThreeStorage?style=social)](https://github.com/kesharwani-yash/ThreeStorage/stargazers)
+[![GitHub forks](https://img.shields.io/github/forks/kesharwani-yash/ThreeStorage?style=social)](https://github.com/kesharwani-yash/ThreeStorage/network)
 
 *Built with ❤️ for the developer community*
 
