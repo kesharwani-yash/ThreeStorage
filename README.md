@@ -167,21 +167,6 @@ Contributions are welcome! Here are some ways you can help improve ThreeStorage:
 4. Push to the branch (`git push origin feature/AmazingFeature`)  
 5. Open a Pull Request
 
-### Code of Conduct
-Please read our [Code of Conduct](CODE_OF_CONDUCT.md) before contributing.
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-### MIT License Summary
-✅ Commercial use  
-✅ Modification  
-✅ Distribution  
-✅ Private use  
-❌ Liability  
-❌ Warranty  
-
 ## 🙏 Acknowledgments
 
 ### Inspiration & Resources
@@ -189,12 +174,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - [Web.dev](https://web.dev/) - Modern web development best practices  
 - [CSS-Tricks](https://css-tricks.com/) - Glassmorphism design inspiration
 - [GitHub Pages](https://pages.github.com/) - Free static site hosting
-
-### Special Thanks
-- 🌟 **Open source community** for continuous inspiration
-- 📚 **Web development educators** who make learning accessible
-- 🛠️ **Browser vendors** for implementing storage standards
-- 👥 **Beta testers** who provided valuable feedback
 
 ---
 
