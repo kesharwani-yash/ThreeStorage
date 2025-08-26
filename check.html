@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ThreeStorage - A Guide</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --bg-grad: radial-gradient(1400px 700px at -10% -10%, #7c3aed22, transparent), radial-gradient(1200px 600px at 110% 0%, #06b6d422, transparent), linear-gradient(180deg, #0b1020 0%, #0a0f1d 60%, #0a0e1c 100%);
+            --ring: #38bdf8;
+            --text-primary: #e5e7eb;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+        }
+        [data-theme="light"] {
+            --bg-grad: radial-gradient(900px 500px at -10% 0%, #93c5fd55, transparent), radial-gradient(900px 500px at 110% 10%, #fca5a555, transparent), linear-gradient(180deg, #f8fbff, #eef3fb);
+            --ring: #2563eb;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+        }
+
+        html, body { height: 100%; }
+        body {
+            margin: 0;
+            font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+            background: var(--bg-grad);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            transition: color 0.3s ease;
+        }
+        
+        /* Enhanced ambient effects for both themes */
+        .ambient::before, .ambient::after {
+            content: "";
+            position: fixed;
+            width: 38vmax;
+            height: 38vmax;
+            background: radial-gradient(circle at center, rgba(99,102,241,0.10), transparent 60%);
+            filter: blur(40px);
+            z-index: -1;
+            animation: float 18s ease-in-out infinite;
+        }
+        .ambient::after {
+            background: radial-gradient(circle at center, rgba(56,189,248,0.10), transparent 60%);
+            animation-duration: 22s;
+            animation-delay: -6s;
+        }
+        
+        [data-theme="light"] .ambient::before {
+            background: radial-gradient(circle at center, rgba(147,197,253,0.15), transparent 60%);
+        }
+        [data-theme="light"] .ambient::after {
+            background: radial-gradient(circle at center, rgba(252,165,165,0.12), transparent 60%);
+        }
+
+        @keyframes float {
+            0%,100% { transform: translate(0, 0) }
+            50% { transform: translate(5vw, -4vh) }
+        }
+
+        /* Enhanced Glass Effects */
+        .glass {
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(16px) saturate(160%);
+            -webkit-backdrop-filter: blur(16px) saturate(160%);
+            border: 1px solid rgba(255,255,255,0.20);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+            transition: all 0.3s ease;
+        }
+        .glass-soft {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.14);
+            transition: all 0.3s ease;
+        }
+        
+        [data-theme="light"] .glass { 
+            background: rgba(255,255,255,0.85); 
+            border-color: rgba(255,255,255,0.95); 
+            box-shadow: 
+                0 10px 30px rgba(2,6,23,0.08),
+                0 3px 10px rgba(2,6,23,0.05),
+                inset 0 1px 0 rgba(255,255,255,0.9);
+        }
+        [data-theme="light"] .glass-soft { 
+            background: rgba(255,255,255,0.75); 
+            border-color: rgba(255,255,255,0.85);
+            box-shadow: 
+                0 4px 15px rgba(2,6,23,0.05),
+                inset 0 1px 0 rgba(255,255,255,0.8);
+        }
+
+        /* Enhanced inner border for both themes */
+        .inner-border { 
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,0.16); 
+        }
+        [data-theme="light"] .inner-border { 
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,0.6); 
+        }
+
+        .focus-ring { outline: none; box-shadow: 0 0 0 2px var(--ring); }
+
+        .note-card { transition: transform .18s ease, box-shadow .18s ease, background .2s ease; }
+        .note-card:hover { transform: translateY(-2px); }
+        @keyframes in { from { opacity: 0; transform: translateY(6px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .animate-in { animation: in .22s ease both; }
+
+        /* FIXED: Long Text Handling for Notes */
+        .note-content {
+            word-wrap: break-word;
+            word-break: break-word;
+            overflow-wrap: break-word;
+            hyphens: auto;
+            max-height: 300px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
+            line-height: 1.6;
+            position: relative;
+        }
+
+        /* Custom scrollbar for note content */
+        .note-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .note-content::-webkit-scrollbar-thumb {
+            background: rgba(100,116,139,0.4);
+            border-radius: 3px;
+        }
+
+        [data-theme="light"] .note-content::-webkit-scrollbar-thumb {
+            background: rgba(100,116,139,0.6);
+        }
+
+        /* Expandable text styles */
+        .note-content.expandable {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .note-content.expandable:hover {
+            background: rgba(255,255,255,0.02);
+            border-radius: 0.5rem;
+            padding: 0.5rem;
+            margin: -0.5rem;
+        }
+
+        [data-theme="light"] .note-content.expandable:hover {
+            background: rgba(0,0,0,0.02);
+        }
+
+        /* Character count styling */
+        .char-count {
+            font-size: 0.75rem;
+            opacity: 0.6;
+            margin-top: 0.5rem;
+            font-family: monospace;
+            color: var(--text-muted);
+        }
+
+        /* Character count warning colors */
+        .char-count.warning {
+            color: #f59e0b !important;
+        }
+        .char-count.long {
+            color: #10b981 !important;
+        }
+
+        /* Long content fade effect */
+        .note-content.truncated {
+            position: relative;
+        }
+
+        .note-content.truncated::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 20px;
+            background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.1));
+            pointer-events: none;
+        }
+
+        [data-theme="light"] .note-content.truncated::after {
+            background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.9));
+        }
+
+        /* Note wrapper improvements */
+        .note-wrapper {
+            flex: 1;
+            min-width: 0; /* Prevents flex item overflow */
+            overflow: hidden;
+        }
+
+        /* Enhanced scrollbar for both themes */
+        *::-webkit-scrollbar { width: 10px; height: 10px; }
+        *::-webkit-scrollbar-thumb { 
+            background: var(--text-muted); 
+            border-radius: 9999px;
+            transition: background 0.3s ease;
+        }
+        *::-webkit-scrollbar-track { 
+            background: transparent; 
+        }
+        [data-theme="light"] *::-webkit-scrollbar-thumb { 
+            background: rgba(100,116,139,0.6); 
+        }
+        [data-theme="light"] *::-webkit-scrollbar-thumb:hover { 
+            background: rgba(100,116,139,0.8); 
+        }
+
+        .storage-tab.active { box-shadow: 0 0 0 2px var(--ring); }
+
+        /* Enhanced Corner Button Positioning with Perfect Light Theme */
+        .corner-button {
+            position: fixed;
+            z-index: 1000;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 0.875rem;
+            font-weight: 600;
+            padding: 0.875rem 1.125rem;
+            border-radius: 1rem;
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.25);
+            color: var(--text-primary);
+            cursor: pointer;
+            box-shadow: 
+                0 8px 25px rgba(0,0,0,0.15),
+                0 3px 10px rgba(0,0,0,0.1),
+                inset 0 1px 0 rgba(255,255,255,0.1);
+            transform-origin: center;
+            user-select: none;
+            white-space: nowrap;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .corner-button:hover {
+            background: rgba(255,255,255,0.2);
+            border-color: rgba(255,255,255,0.35);
+            box-shadow: 
+                0 12px 35px rgba(0,0,0,0.25),
+                0 5px 15px rgba(0,0,0,0.15),
+                inset 0 1px 0 rgba(255,255,255,0.15);
+            scale: 1.05;
+        }
+
+        .corner-button:active {
+            scale: 0.95;
+            transition: all 0.1s ease;
+        }
+
+        /* Perfect Light Theme for Corner Buttons */
+        [data-theme="light"] .corner-button {
+            background: rgba(255,255,255,0.95);
+            border: 1px solid rgba(255,255,255,0.98);
+            color: var(--text-primary);
+            text-shadow: none;
+            box-shadow: 
+                0 8px 25px rgba(2,6,23,0.12),
+                0 3px 10px rgba(2,6,23,0.08),
+                inset 0 1px 0 rgba(255,255,255,1),
+                0 0 0 1px rgba(2,6,23,0.05);
+        }
+        [data-theme="light"] .corner-button:hover {
+            background: rgba(255,255,255,0.98);
+            border-color: rgba(255,255,255,1);
+            box-shadow: 
+                0 12px 35px rgba(2,6,23,0.18),
+                0 5px 15px rgba(2,6,23,0.12),
+                inset 0 1px 0 rgba(255,255,255,1),
+                0 0 0 1px rgba(37,99,235,0.1);
+        }
+
+        /* Specific Stylish Corner Positions */
+        .corner-button.top-left {
+            top: clamp(8rem, 12vh, 12rem);
+            left: clamp(4rem, 8vw, 8rem);
+            transform: rotate(-35deg);
+        }
+        .corner-button.top-left:hover {
+            transform: rotate(-25deg) scale(1.05);
+        }
+
+        .corner-button.bottom-left {
+            bottom: clamp(15%, 25vh, 30%);
+            left: clamp(8%, 8vw, 10%);
+            transform: rotate(-25deg);
+        }
+        .corner-button.bottom-left:hover {
+            transform: rotate(-15deg) scale(1.05);
+        }
+
+        .corner-button.bottom-right {
+            bottom: clamp(40%, 50vh, 55%);
+            right: clamp(4%, 7vw, 8%);
+            transform: rotate(25deg);
+        }
+        .corner-button.bottom-right:hover {
+            transform: rotate(15deg) scale(1.05);
+        }
+
+        /* Enhanced Mobile Responsive Design */
+        @media (max-width: 1024px) {
+            .corner-button {
+                padding: 0.75rem 1rem;
+                font-size: 0.8125rem;
+            }
+            
+            .corner-button.top-left {
+                top: clamp(6rem, 10vh, 8rem);
+                left: clamp(2rem, 5vw, 4rem);
+                transform: rotate(-20deg);
+            }
+            .corner-button.top-left:hover {
+                transform: rotate(-20deg) scale(1.05);
+            }
+            
+            .corner-button.bottom-left {
+                bottom: clamp(20%, 30vh, 35%);
+                left: clamp(3%, 5vw, 6%);
+                transform: rotate(-30deg);
+            }
+            .corner-button.bottom-left:hover {
+                transform: rotate(-30deg) scale(1.05);
+            }
+            
+            .corner-button.bottom-right {
+                bottom: clamp(45%, 55vh, 60%);
+                right: clamp(2%, 4vw, 5%);
+                transform: rotate(30deg);
+            }
+            .corner-button.bottom-right:hover {
+                transform: rotate(30deg) scale(1.05);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .corner-button {
+                padding: 0.625rem 0.875rem;
+                font-size: 0.75rem;
+                border-radius: 0.875rem;
+            }
+            
+            .corner-button.top-left {
+                top: 1.5rem;
+                left: 1rem;
+                transform: rotate(-15deg);
+            }
+            .corner-button.top-left:hover {
+                transform: rotate(-15deg) scale(1.03);
+            }
+            
+            .corner-button.bottom-left {
+                bottom: 1.5rem;
+                left: 1rem;
+                transform: rotate(-15deg);
+            }
+            .corner-button.bottom-left:hover {
+                transform: rotate(-15deg) scale(1.03);
+            }
+            
+            .corner-button.bottom-right {
+                bottom: 1.5rem;
+                right: 1rem;
+                transform: rotate(15deg);
+            }
+            .corner-button.bottom-right:hover {
+                transform: rotate(15deg) scale(1.03);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .corner-button {
+                padding: 0.5rem 0.75rem;
+                font-size: 0.6875rem;
+                border-radius: 0.75rem;
+            }
+            
+            .corner-button.top-left,
+            .corner-button.bottom-left,
+            .corner-button.bottom-right {
+                transform: rotate(0deg);
+            }
+            
+            .corner-button.top-left:hover,
+            .corner-button.bottom-left:hover,
+            .corner-button.bottom-right:hover {
+                transform: rotate(0deg) scale(1.02);
+            }
+            
+            .corner-button.top-left {
+                top: 1rem;
+                left: 0.75rem;
+            }
+            
+            .corner-button.bottom-left {
+                bottom: 1rem;
+                left: 0.75rem;
+            }
+            
+            .corner-button.bottom-right {
+                bottom: 1rem;
+                right: 0.75rem;
+            }
+        }
+
+        /* Enhanced glow animations for both themes */
+        @keyframes buttonGlow {
+            0%, 100% { 
+                box-shadow: 
+                    0 8px 25px rgba(0,0,0,0.15), 
+                    0 3px 10px rgba(0,0,0,0.1), 
+                    inset 0 1px 0 rgba(255,255,255,0.1); 
+            }
+            50% { 
+                box-shadow: 
+                    0 8px 25px rgba(0,0,0,0.15), 
+                    0 3px 10px rgba(0,0,0,0.1), 
+                    inset 0 1px 0 rgba(255,255,255,0.1), 
+                    0 0 20px rgba(56,189,248,0.1); 
+            }
+        }
+
+        @keyframes buttonGlowLight {
+            0%, 100% { 
+                box-shadow: 
+                    0 8px 25px rgba(2,6,23,0.12),
+                    0 3px 10px rgba(2,6,23,0.08),
+                    inset 0 1px 0 rgba(255,255,255,1),
+                    0 0 0 1px rgba(2,6,23,0.05); 
+            }
+            50% { 
+                box-shadow: 
+                    0 8px 25px rgba(2,6,23,0.12),
+                    0 3px 10px rgba(2,6,23,0.08),
+                    inset 0 1px 0 rgba(255,255,255,1),
+                    0 0 0 1px rgba(37,99,235,0.2),
+                    0 0 15px rgba(37,99,235,0.1); 
+            }
+        }
+
+        [data-theme="dark"] .corner-button:nth-child(1) { animation: buttonGlow 6s ease-in-out infinite; }
+        [data-theme="dark"] .corner-button:nth-child(2) { animation: buttonGlow 6s ease-in-out infinite 2s; }
+        [data-theme="dark"] .corner-button:nth-child(3) { animation: buttonGlow 6s ease-in-out infinite 4s; }
+
+        [data-theme="light"] .corner-button:nth-child(1) { animation: buttonGlowLight 6s ease-in-out infinite; }
+        [data-theme="light"] .corner-button:nth-child(2) { animation: buttonGlowLight 6s ease-in-out infinite 2s; }
+        [data-theme="light"] .corner-button:nth-child(3) { animation: buttonGlowLight 6s ease-in-out infinite 4s; }
+
+        /* Enhanced textarea and form elements for light theme */
+        [data-theme="light"] textarea {
+            color: var(--text-primary) !important;
+        }
+        
+        [data-theme="light"] textarea::placeholder {
+            color: var(--text-muted) !important;
+        }
+
+        /* FIXED: Enhanced Mobile-Responsive Modal */
+        #learnModal {
+            /* Improved mobile positioning and scrolling */
+            padding: 0.5rem;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        #learnModal .relative {
+            /* Better mobile modal sizing and positioning */
+            margin: 0.5rem auto;
+            max-height: calc(100vh - 2rem);
+            width: min(820px, calc(100vw - 1rem));
+            display: flex;
+            flex-direction: column;
+        }
+
+        #learnBody {
+            /* Enable scrolling for content that exceeds mobile screen height */
+            overflow-y: auto;
+            max-height: calc(100vh - 8rem);
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Mobile-specific modal improvements */
+        @media (max-width: 768px) {
+            #learnModal {
+                padding: 0.25rem;
+            }
+            
+            #learnModal .relative {
+                margin: 0.25rem auto;
+                max-height: calc(100vh - 0.5rem);
+                width: calc(100vw - 0.5rem);
+                border-radius: 1rem;
+            }
+            
+            #learnBody {
+                max-height: calc(100vh - 6rem);
+                padding: 1rem;
+                font-size: 0.875rem;
+                line-height: 1.6;
+            }
+            
+            /* Smaller modal header on mobile */
+            #learnModal .border-b {
+                padding: 1rem;
+            }
+            
+            #learnTitle {
+                font-size: 1rem;
+            }
+            
+            #closeLearn {
+                padding: 0.5rem 1rem;
+                font-size: 0.75rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            #learnModal .relative {
+                width: calc(100vw - 0.25rem);
+                margin: 0.125rem auto;
+                max-height: calc(100vh - 0.25rem);
+            }
+            
+            #learnBody {
+                padding: 0.75rem;
+                font-size: 0.8125rem;
+                max-height: calc(100vh - 5rem);
+            }
+            
+            #learnModal .border-b {
+                padding: 0.75rem;
+            }
+        }
+
+        /* Enhanced modal backdrop for mobile */
+        [data-theme="light"] #learnModal .absolute {
+            background: rgba(255,255,255,0.8);
+        }
+
+        [data-theme="light"] #learnModal .border-b {
+            border-color: rgba(2,6,23,0.1) !important;
+        }
+
+        /* Better mobile touch targets */
+        @media (max-width: 768px) {
+            #closeLearn {
+                min-height: 44px;
+                min-width: 44px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body class="ambient">
+    <!-- Enhanced Corner Learning Buttons -->
+    <button id="learnLocal" class="corner-button top-left" title="Learn about localStorage - Persistent storage that survives browser restarts">
+        📦 localStorage
+    </button>
+    <button id="learnCookies" class="corner-button bottom-left" title="Learn about Cookies - Small data sent with HTTP requests">
+        🍪 Cookies
+    </button>
+    <button id="learnSession" class="corner-button bottom-right" title="Learn about sessionStorage - Tab-specific temporary storage">
+        🔄 sessionStorage
+    </button>
+
+    <main class="mx-auto w-[min(880px,95vw)] py-8 md:py-12 space-y-6">
+        <!-- Header -->
+        <header class="glass rounded-2xl p-5 md:p-6 inner-border">
+            <div class="flex items-center justify-between gap-4">
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">Three-Storage</h1>
+                    <p class="text-sm md:text-base opacity-80">
+                        📚 Interactive learning tool for <strong>localStorage</strong>, <strong>sessionStorage</strong> & <strong>cookies</strong>
+                    </p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="toggleTheme" class="glass-soft rounded-xl w-12 h-12 flex items-center justify-center text-xl hover:translate-y-[-1px] active:scale-95 transition-all" aria-label="Toggle theme">🌙</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Composer -->
+        <section class="glass rounded-2xl p-5 md:p-6 inner-border">
+            <div class="grid gap-3">
+                <div class="flex items-center justify-between">
+                    <label for="draft" class="text-sm font-medium opacity-90">
+                        Draft (per-tab) - <em>sessionStorage</em>
+                    </label>
+                    <span id="charCount" class="text-xs opacity-70">0 chars</span>
+                </div>
+                <textarea id="draft" placeholder="Write something inspiring... (auto-saves to sessionStorage)"
+                    class="w-full min-h-[140px] rounded-xl border border-white/20 bg-white/5 [data-theme='light']:bg-white/70 [data-theme='light']:border-white/70 text-base p-4 focus:focus-ring transition"></textarea>
+
+                <div class="flex flex-wrap gap-3 pt-1">
+                    <button id="saveNote" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-white font-semibold shadow-lg hover:shadow-xl transition active:scale-95">
+                        💾 Save to localStorage
+                    </button>
+                    <button id="clearDraft" class="px-4 py-2.5 rounded-xl glass-soft font-medium hover:shadow-lg transition active:scale-95">
+                        🗑️ Clear Draft
+                    </button>
+                    <button id="clearAll" class="px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-semibold shadow-lg hover:shadow-xl transition active:scale-95">
+                        🚫 Clear All Notes
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Notes -->
+        <section class="glass rounded-2xl p-5 md:p-6 inner-border">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-xl font-semibold">Saved Notes <em>(localStorage)</em></h2>
+                <div class="flex items-center gap-2">
+                    <span id="countBadge" class="text-xs px-2 py-1 rounded-md bg-sky-500/90 text-white shadow">0 notes</span>
+                </div>
+            </div>
+            <ul id="notesList" class="grid gap-3 md:gap-4"></ul>
+        </section>
+
+        <!-- Consent -->
+        <div id="cookieBar" class="hidden glass rounded-2xl p-4 md:p-5 inner-border flex items-center justify-between gap-4">
+            <p class="text-sm md:text-[15px] opacity-90">
+                🍪 This demo stores theme preferences in <strong>cookies</strong>. No tracking. Your notes never leave the browser.
+            </p>
+            <button id="acceptCookies" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-semibold shadow-lg hover:shadow-xl transition active:scale-95">
+                Got it
+            </button>
+        </div>
+
+        <!-- FIXED: Enhanced Mobile-Responsive Learn Modal -->
+        <div id="learnModal" class="fixed inset-0 z-50 hidden">
+            <div class="absolute inset-0 bg-black/40 backdrop-blur-sm [data-theme='light']:bg-white/40"></div>
+            <div class="relative mx-auto glass rounded-2xl inner-border shadow-xl">
+                <div class="flex items-center justify-between p-4 md:p-5 border-b border-white/15 flex-shrink-0">
+                    <h3 id="learnTitle" class="text-lg font-semibold">Learn</h3>
+                    <button id="closeLearn" class="glass-soft rounded-lg px-3 py-1.5 text-sm hover:shadow-md active:scale-95 bg-rose-500 hover:bg-rose-400 text-white font-semibold">
+                        Close
+                    </button>
+                </div>
+                <div id="learnBody" class="p-4 md:p-5 text-sm leading-relaxed"></div>
+            </div>
+        </div>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
