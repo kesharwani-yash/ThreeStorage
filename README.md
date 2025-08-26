@@ -5,8 +5,6 @@
 
 > An interactive web application that teaches developers the differences between localStorage, sessionStorage, and cookies through hands-on examples.
 
-![ThreeStorage Preview](https://via.placeholder.com/800x400/4F46E5/FFFFFF?text=ThreeStorage+Interactive+Learning+Platform)
-
 ## 🎯 Table of Contents
 
 - [Why ThreeStorage?](#-why-threestorage)
